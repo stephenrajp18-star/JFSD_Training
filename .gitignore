@@ -1,0 +1,19 @@
+# Environment secrets
+.env
+.env.local
+.env.*.local
+
+# Maven & Java build outputs
+target/
+*.jar
+*.war
+*.ear
+*.class
+*.log
+
+# IDE & OS files
+.DS_Store
+.idea/
+*.iml
+.vscode/
+*.swp
