@@ -1,0 +1,36 @@
+# --- add to src/main/resources/application.properties ---
+# Secrets come from environment variables (assignment requirement)
+jwt.secret=${JWT_SECRET}
+jwt.expiration-ms=${JWT_EXPIRATION_MS:86400000}
+
+# Make sure DB config also uses env vars, e.g.:
+# spring.datasource.url=${DB_URL}
+# spring.datasource.username=${DB_USERNAME}
+# spring.datasource.password=${DB_PASSWORD}
+# spring.jpa.hibernate.ddl-auto=update
+
+# --- add to pom.xml <dependencies> (skip any you already have) ---
+#
+# <dependency>
+#   <groupId>org.springframework.boot</groupId>
+#   <artifactId>spring-boot-starter-security</artifactId>
+# </dependency>
+# <dependency>
+#   <groupId>io.jsonwebtoken</groupId>
+#   <artifactId>jjwt-api</artifactId>
+#   <version>0.12.6</version>
+# </dependency>
+# <dependency>
+#   <groupId>io.jsonwebtoken</groupId>
+#   <artifactId>jjwt-impl</artifactId>
+#   <version>0.12.6</version>
+#   <scope>runtime</scope>
+# </dependency>
+# <dependency>
+#   <groupId>io.jsonwebtoken</groupId>
+#   <artifactId>jjwt-jackson</artifactId>
+#   <version>0.12.6</version>
+#   <scope>runtime</scope>
+# </dependency>
+#
+# Run with:  export JWT_SECRET="at-least-32-characters-long-secret-key!!"  then  mvn spring-boot:run
