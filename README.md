@@ -28,31 +28,47 @@ JFSD_Training/
         ├── main/
         │   ├── java/com/training/management/
         │   │   ├── ManagementApplication.java
-        │   │   ├── common/
-        │   │   │   ├── HealthController.java
-        │   │   │   └── exception/
-        │   │   ├── config/
-        │   │   │   ├── MongoConfig.java
-        │   │   │   └── OpenApiConfig.java
-        │   │   ├── employee/
-        │   │   │   ├── dto/
+        │   │   ├── model/
         │   │   │   ├── Employee.java
-        │   │   │   ├── EmployeeController.java
+        │   │   │   ├── Role.java
+        │   │   │   └── User.java
+        │   │   ├── repository/
         │   │   │   ├── EmployeeRepository.java
-        │   │   │   └── EmployeeService.java
+        │   │   │   └── UserRepository.java
+        │   │   ├── dto/
+        │   │   │   ├── AuthResponse.java
+        │   │   │   ├── EmployeeRequest.java
+        │   │   │   ├── EmployeeResponse.java
+        │   │   │   ├── LoginRequest.java
+        │   │   │   ├── RegisterRequest.java
+        │   │   │   ├── UpdateUserRequest.java
+        │   │   │   └── UserResponse.java
+        │   │   ├── service/
+        │   │   │   ├── AuthService.java
+        │   │   │   ├── EmployeeService.java
+        │   │   │   └── UserService.java
+        │   │   ├── controller/
+        │   │   │   ├── AuthController.java
+        │   │   │   ├── EmployeeController.java
+        │   │   │   ├── HealthController.java
+        │   │   │   └── UserController.java
         │   │   ├── security/
         │   │   │   ├── JwtAuthFilter.java
         │   │   │   ├── JwtService.java
         │   │   │   └── SecurityConfig.java
-        │   │   └── user/
-        │   │       ├── dto/
-        │   │       ├── AuthController.java
-        │   │       ├── AuthService.java
-        │   │       ├── Role.java
-        │   │       ├── User.java
-        │   │       ├── UserController.java
-        │   │       ├── UserRepository.java
-        │   │       └── UserService.java
+        │   │   ├── config/
+        │   │   │   ├── MongoConfig.java
+        │   │   │   ├── OpenApiConfig.java
+        │   │   │   └── PasswordConfig.java
+        │   │   └── common/
+        │   │       ├── ApiResponse.java
+        │   │       ├── ErrorResponse.java
+        │   │       └── exception/
+        │   │           ├── DuplicateEmailException.java
+        │   │           ├── DuplicateEmployeeException.java
+        │   │           ├── DuplicateResourceException.java
+        │   │           ├── GlobalExceptionHandler.java
+        │   │           └── ResourceNotFoundException.java
         │   └── resources/
         │       └── application.properties
         └── test/java/com/training/management/

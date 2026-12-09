@@ -1,8 +1,9 @@
-package com.training.management.user;
+package com.training.management.controller;
 
-import com.training.management.user.dto.AuthResponse;
-import com.training.management.user.dto.LoginRequest;
-import com.training.management.user.dto.RegisterRequest;
+import com.training.management.dto.AuthResponse;
+import com.training.management.dto.LoginRequest;
+import com.training.management.dto.RegisterRequest;
+import com.training.management.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

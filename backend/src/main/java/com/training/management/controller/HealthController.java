@@ -1,4 +1,4 @@
-package com.training.management.common;
+package com.training.management.controller;
 
 import org.bson.Document;
 import org.springframework.data.mongodb.core.MongoTemplate;

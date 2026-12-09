@@ -1,6 +1,6 @@
 package com.training.management.security;
 
-import com.training.management.user.UserRepository;
+import com.training.management.repository.UserRepository;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;

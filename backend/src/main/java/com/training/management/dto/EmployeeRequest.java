@@ -1,4 +1,4 @@
-package com.training.management.employee.dto;
+package com.training.management.dto;
 
 import jakarta.validation.constraints.*;
 

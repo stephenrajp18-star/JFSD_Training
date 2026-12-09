@@ -1,7 +1,8 @@
-package com.training.management.employee;
+package com.training.management.controller;
 
-import com.training.management.employee.dto.EmployeeRequest;
-import com.training.management.employee.dto.EmployeeResponse;
+import com.training.management.dto.EmployeeRequest;
+import com.training.management.dto.EmployeeResponse;
+import com.training.management.service.EmployeeService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

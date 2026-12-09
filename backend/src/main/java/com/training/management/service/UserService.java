@@ -1,9 +1,11 @@
-package com.training.management.user;
+package com.training.management.service;
 
-import com.training.management.common.exception.DuplicateResourceException;
+import com.training.management.common.exception.DuplicateEmailException;
 import com.training.management.common.exception.ResourceNotFoundException;
-import com.training.management.user.dto.UpdateUserRequest;
-import com.training.management.user.dto.UserResponse;
+import com.training.management.dto.UpdateUserRequest;
+import com.training.management.dto.UserResponse;
+import com.training.management.model.User;
+import com.training.management.repository.UserRepository;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -56,7 +58,7 @@ public class UserService {
     private UserResponse applyUpdate(User user, UpdateUserRequest request) {
         String normalizedEmail = request.getEmail().trim().toLowerCase(Locale.ROOT);
         if (userRepository.existsByEmailAndIdNot(normalizedEmail, user.getId())) {
-            throw new DuplicateResourceException("That email is already used by another user");
+            throw new DuplicateEmailException("That email is already used by another user");
         }
 
         user.setFirstName(request.getFirstName().trim());

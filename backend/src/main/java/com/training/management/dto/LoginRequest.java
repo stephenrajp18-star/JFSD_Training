@@ -1,4 +1,4 @@
-package com.training.management.user.dto;
+package com.training.management.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

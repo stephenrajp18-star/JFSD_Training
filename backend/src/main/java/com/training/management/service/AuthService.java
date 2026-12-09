@@ -1,10 +1,13 @@
-package com.training.management.user;
+package com.training.management.service;
 
-import com.training.management.common.exception.DuplicateResourceException;
+import com.training.management.common.exception.DuplicateEmailException;
+import com.training.management.dto.AuthResponse;
+import com.training.management.dto.LoginRequest;
+import com.training.management.dto.RegisterRequest;
+import com.training.management.model.Role;
+import com.training.management.model.User;
+import com.training.management.repository.UserRepository;
 import com.training.management.security.JwtService;
-import com.training.management.user.dto.AuthResponse;
-import com.training.management.user.dto.LoginRequest;
-import com.training.management.user.dto.RegisterRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -30,7 +33,7 @@ public class AuthService {
     public AuthResponse register(RegisterRequest request) {
         String email = normalizeEmail(request.getEmail());
         if (userRepository.existsByEmail(email)) {
-            throw new DuplicateResourceException("An account with this email already exists");
+            throw new DuplicateEmailException("An account with this email already exists");
         }
 
         Role assignedRole = request.getRole() != null ? request.getRole() : Role.USER;

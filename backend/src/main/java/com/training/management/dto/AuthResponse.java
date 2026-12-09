@@ -1,6 +1,6 @@
-package com.training.management.user.dto;
+package com.training.management.dto;
 
-import com.training.management.user.Role;
+import com.training.management.model.Role;
 
 public record AuthResponse(
         String token,

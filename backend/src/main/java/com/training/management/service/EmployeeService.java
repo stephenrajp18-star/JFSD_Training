@@ -1,9 +1,11 @@
-package com.training.management.employee;
+package com.training.management.service;
 
-import com.training.management.common.exception.DuplicateResourceException;
+import com.training.management.common.exception.DuplicateEmployeeException;
 import com.training.management.common.exception.ResourceNotFoundException;
-import com.training.management.employee.dto.EmployeeRequest;
-import com.training.management.employee.dto.EmployeeResponse;
+import com.training.management.dto.EmployeeRequest;
+import com.training.management.dto.EmployeeResponse;
+import com.training.management.model.Employee;
+import com.training.management.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -143,14 +145,14 @@ public class EmployeeService {
                 ? employeeRepository.existsByEmail(email)
                 : employeeRepository.existsByEmailAndIdNot(email, currentId);
         if (emailExists) {
-            throw new DuplicateResourceException("Email is already registered");
+            throw new DuplicateEmployeeException("Email is already registered");
         }
 
         boolean mobileExists = currentId == null
                 ? employeeRepository.existsByMobileNumber(mobile)
                 : employeeRepository.existsByMobileNumberAndIdNot(mobile, currentId);
         if (mobileExists) {
-            throw new DuplicateResourceException("Mobile number is already registered");
+            throw new DuplicateEmployeeException("Mobile number is already registered");
         }
     }
 

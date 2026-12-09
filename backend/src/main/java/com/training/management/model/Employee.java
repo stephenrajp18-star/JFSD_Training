@@ -1,4 +1,4 @@
-package com.training.management.employee;
+package com.training.management.model;
 
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;

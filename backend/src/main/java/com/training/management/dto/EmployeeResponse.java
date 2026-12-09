@@ -1,6 +1,6 @@
-package com.training.management.employee.dto;
+package com.training.management.dto;
 
-import com.training.management.employee.Employee;
+import com.training.management.model.Employee;
 
 import java.time.Instant;
 import java.time.LocalDate;

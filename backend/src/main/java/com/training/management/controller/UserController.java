@@ -1,7 +1,8 @@
-package com.training.management.user;
+package com.training.management.controller;
 
-import com.training.management.user.dto.UpdateUserRequest;
-import com.training.management.user.dto.UserResponse;
+import com.training.management.dto.UpdateUserRequest;
+import com.training.management.dto.UserResponse;
+import com.training.management.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;

@@ -1,6 +1,6 @@
 package com.training.management.security;
 
-import com.training.management.user.User;
+import com.training.management.model.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;

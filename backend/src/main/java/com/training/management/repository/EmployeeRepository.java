@@ -1,5 +1,6 @@
-package com.training.management.employee;
+package com.training.management.repository;
 
+import com.training.management.model.Employee;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.List;

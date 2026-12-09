@@ -1,7 +1,7 @@
-package com.training.management.user.dto;
+package com.training.management.dto;
 
-import com.training.management.user.Role;
-import com.training.management.user.User;
+import com.training.management.model.Role;
+import com.training.management.model.User;
 
 import java.time.Instant;
 

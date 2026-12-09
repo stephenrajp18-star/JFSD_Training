@@ -1,18 +1,15 @@
 package com.training.management;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.training.management.employee.Employee;
-import com.training.management.employee.EmployeeRepository;
-import com.training.management.employee.EmployeeService;
-import com.training.management.employee.dto.EmployeeRequest;
+import com.training.management.dto.EmployeeRequest;
+import com.training.management.dto.LoginRequest;
+import com.training.management.dto.RegisterRequest;
+import com.training.management.model.Employee;
+import com.training.management.model.Role;
+import com.training.management.model.User;
+import com.training.management.repository.EmployeeRepository;
+import com.training.management.repository.UserRepository;
 import com.training.management.security.JwtService;
-import com.training.management.user.AuthService;
-import com.training.management.user.Role;
-import com.training.management.user.User;
-import com.training.management.user.UserRepository;
-import com.training.management.user.UserService;
-import com.training.management.user.dto.LoginRequest;
-import com.training.management.user.dto.RegisterRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
