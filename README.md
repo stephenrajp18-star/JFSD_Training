@@ -100,19 +100,19 @@ JFSD_Training/
 2. **Run `user-registration` (port `8081`):**
    ```bash
    cd user-registration
-   mvn spring-boot:run
+   ./mvnw spring-boot:run
    ```
    Swagger UI: `http://localhost:8081/swagger-ui.html`
 
 3. **Run `employeemanagement` (port `8080`):**
    ```bash
    cd employeemanagement
-   mvn spring-boot:run
+   ./mvnw spring-boot:run
    ```
    Swagger UI: `http://localhost:8080/swagger-ui.html`
 
 4. **Run Tests:**
    ```bash
-   mvn -f user-registration/pom.xml test
-   mvn -f employeemanagement/pom.xml test
+   ./user-registration/mvnw -f user-registration/pom.xml test
+   ./employeemanagement/mvnw -f employeemanagement/pom.xml test
    ```

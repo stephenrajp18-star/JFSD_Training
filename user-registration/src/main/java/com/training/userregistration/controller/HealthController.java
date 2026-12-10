@@ -1,5 +1,6 @@
 package com.training.userregistration.controller;
 
+import com.training.userregistration.common.ApiResponse;
 import org.bson.Document;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.ResponseEntity;
@@ -7,7 +8,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -22,14 +22,13 @@ public class HealthController {
     }
 
     @GetMapping
-    public ResponseEntity<Map<String, Object>> health() {
+    public ResponseEntity<ApiResponse<Map<String, Object>>> health() {
         Document ping = mongoTemplate.executeCommand(new Document("ping", 1));
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("status", "UP");
-        body.put("service", "user-registration");
-        body.put("database", mongoTemplate.getDb().getName());
-        body.put("mongoPing", ping.get("ok"));
-        body.put("timestamp", Instant.now());
-        return ResponseEntity.ok(body);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("status", "UP");
+        data.put("service", "user-registration");
+        data.put("database", mongoTemplate.getDb().getName());
+        data.put("mongoPing", ping.get("ok"));
+        return ResponseEntity.ok(ApiResponse.ok("Service is healthy", data));
     }
 }

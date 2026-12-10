@@ -110,9 +110,10 @@ class UserRegistrationApiTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(req)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.token").isNotEmpty())
-                .andExpect(jsonPath("$.email").value("jane@example.com"))
-                .andExpect(jsonPath("$.role").value("USER"));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.token").isNotEmpty())
+                .andExpect(jsonPath("$.data.email").value("jane@example.com"))
+                .andExpect(jsonPath("$.data.role").value("USER"));
 
         LoginRequest login = new LoginRequest();
         login.setEmail("alice@example.com");
@@ -122,7 +123,8 @@ class UserRegistrationApiTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(login)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").isNotEmpty());
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.token").isNotEmpty());
     }
 
     @Test
@@ -135,7 +137,8 @@ class UserRegistrationApiTest {
         mockMvc.perform(get("/api/users/me")
                         .header("Authorization", "Bearer " + userToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.email").value("alice@example.com"));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.email").value("alice@example.com"));
 
         mockMvc.perform(get("/api/users")
                         .header("Authorization", "Bearer " + userToken))
@@ -148,6 +151,7 @@ class UserRegistrationApiTest {
         mockMvc.perform(get("/api/users")
                         .header("Authorization", "Bearer " + organizerToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.length()").value(2));
     }
 }

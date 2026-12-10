@@ -98,9 +98,10 @@ class EmployeeManagementApiTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(req)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value("emp-1"))
-                .andExpect(jsonPath("$.department").value("IT"))
-                .andExpect(jsonPath("$.createdBy").value("bob@example.com"));
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.id").value("emp-1"))
+                .andExpect(jsonPath("$.data.department").value("IT"))
+                .andExpect(jsonPath("$.data.createdBy").value("bob@example.com"));
     }
 
     @Test

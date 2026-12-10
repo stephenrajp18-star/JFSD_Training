@@ -10,29 +10,44 @@ All protected endpoints require the header:
 Authorization: Bearer <JWT_TOKEN>
 ```
 
----
-
-## 1. Health Check (Public)
-
-### `GET /api/health`
-Verifies application status and MongoDB connectivity.
-
-**Response (`200 OK`):**
+All success responses follow the `ApiResponse<T>` envelope:
 ```json
 {
-  "status": "UP",
-  "database": "event_management",
-  "mongoPing": 1,
-  "timestamp": "2026-12-09T19:31:31.546374Z"
+  "success": true,
+  "message": "...",
+  "data": { },
+  "timestamp": "2026-12-10T05:30:00Z"
 }
 ```
 
 ---
 
-## 2. Authentication (Public)
+## 1. Health Check (Public)
+
+### `GET /api/health`
+Verifies application status and MongoDB connectivity on either service (`:8081` or `:8080`).
+
+**Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "message": "Service is healthy",
+  "data": {
+    "status": "UP",
+    "service": "user-registration",
+    "database": "event_management",
+    "mongoPing": 1
+  },
+  "timestamp": "2026-12-10T05:30:00Z"
+}
+```
+
+---
+
+## 2. Authentication (`user-registration`:8081, Public)
 
 ### `POST /api/auth/register`
-Registers a new user (`USER` or `ORGANIZER`; defaults to `USER` if omitted) and returns a signed JWT.
+Registers a new user (`USER` or `ORGANIZER`; defaults to `USER` if omitted) and returns a signed JWT inside `data`.
 
 **Request Body:**
 ```json
@@ -49,18 +64,23 @@ Registers a new user (`USER` or `ORGANIZER`; defaults to `USER` if omitted) and 
 **Response (`201 Created`):**
 ```json
 {
-  "token": "<jwt-token>",
-  "id": "67573a1b2c3d4e5f6a7b8c9d",
-  "firstName": "Alice",
-  "lastName": "Smith",
-  "email": "alice@example.com",
-  "mobileNumber": "9876543210",
-  "role": "USER"
+  "success": true,
+  "message": "User registered successfully",
+  "data": {
+    "token": "<jwt-token>",
+    "id": "67573a1b2c3d4e5f6a7b8c9d",
+    "firstName": "Alice",
+    "lastName": "Smith",
+    "email": "alice@example.com",
+    "mobileNumber": "9876543210",
+    "role": "USER"
+  },
+  "timestamp": "2026-12-10T05:30:00Z"
 }
 ```
 
 ### `POST /api/auth/login`
-Authenticates an existing user and returns a signed JWT.
+Authenticates an existing user and returns a signed JWT inside `data`.
 
 **Request Body:**
 ```json
@@ -70,12 +90,12 @@ Authenticates an existing user and returns a signed JWT.
 }
 ```
 
-**Response (`200 OK`):** Same structure as `/api/auth/register`.  
+**Response (`200 OK`):** Same `ApiResponse<AuthResponse>` structure with `"message": "Login successful"`.  
 **Error (`401 Unauthorized`):** Invalid email or password.
 
 ---
 
-## 3. User Management (JWT Required)
+## 3. User Management (`user-registration`:8081, JWT Required)
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
@@ -98,7 +118,7 @@ Authenticates an existing user and returns a signed JWT.
 
 ---
 
-## 4. Employee Management (JWT Required)
+## 4. Employee Management (`employeemanagement`:8080, JWT Required)
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
@@ -139,11 +159,11 @@ Authenticates an existing user and returns a signed JWT.
 
 ---
 
-## 5. Standard Error Responses
+## 5. Standard Error Responses (`ErrorResponse`)
 
 | Status | Cause |
 |---|---|
-| `400 Bad Request` | Bean validation errors or invalid business rule (e.g., age < 18, invalid department) |
+| `400 Bad Request` | Bean validation errors (`messages` map) or invalid business rule (e.g., age < 18, invalid department) |
 | `401 Unauthorized` | Missing, expired, or invalid JWT token / wrong login credentials |
 | `403 Forbidden` | Authenticated user lacks required role (`ORGANIZER`) or ownership |
 | `404 Not Found` | User or Employee ID not found |

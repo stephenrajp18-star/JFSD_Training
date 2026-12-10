@@ -1,5 +1,6 @@
 package com.training.userregistration.controller;
 
+import com.training.userregistration.common.ApiResponse;
 import com.training.userregistration.dto.AuthResponse;
 import com.training.userregistration.dto.LoginRequest;
 import com.training.userregistration.dto.RegisterRequest;
@@ -20,12 +21,13 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
+    public ResponseEntity<ApiResponse<AuthResponse>> register(@Valid @RequestBody RegisterRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.ok("User registered successfully", authService.register(request)));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
-        return ResponseEntity.ok(authService.login(request));
+    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
+        return ResponseEntity.ok(ApiResponse.ok("Login successful", authService.login(request)));
     }
 }
