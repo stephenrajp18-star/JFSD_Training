@@ -1,170 +1,57 @@
-# API Reference — User Registration & Employee Management
+# API Reference — User_management, Employee_management & Approval_workflow
 
-- **`user-registration` Base URL:** `http://localhost:8081` (Swagger: `http://localhost:8081/swagger-ui.html`)
-- **`employeemanagement` Base URL:** `http://localhost:8080` (Swagger: `http://localhost:8080/swagger-ui.html`)
-
-Both services share the same `JWT_SECRET` and MongoDB `event_management` database — register/log in via `user-registration` (`:8081`) and use the returned Bearer token on both services.
-
-All protected endpoints require the header:
-```http
-Authorization: Bearer <JWT_TOKEN>
-```
-
-All success responses follow the `ApiResponse<T>` envelope:
-```json
-{
-  "success": true,
-  "message": "...",
-  "data": { },
-  "timestamp": "2026-12-10T05:30:00Z"
-}
-```
+- **`User_management`:** `http://localhost:8081` (Swagger: `http://localhost:8081/swagger-ui.html`)
+- **`Employee_management`:** `http://localhost:8080` (Swagger: `http://localhost:8080/swagger-ui.html`)
+- **`Approval_workflow`:** `http://localhost:8082` (Swagger: `http://localhost:8082/swagger-ui.html`)
 
 ---
 
-## 1. Health Check (Public)
+## 1. User_management (`:8081`) & Employee_management (`:8080`)
 
-### `GET /api/health`
-Verifies application status and MongoDB connectivity on either service (`:8081` or `:8080`).
+Both services share `JWT_SECRET` and the `event_management` database. Protected endpoints require `Authorization: Bearer <JWT_TOKEN>`, and responses use `ApiResponse<T>`.
 
-**Response (`200 OK`):**
-```json
-{
-  "success": true,
-  "message": "Service is healthy",
-  "data": {
-    "status": "UP",
-    "service": "user-registration",
-    "database": "event_management",
-    "mongoPing": 1
-  },
-  "timestamp": "2026-12-10T05:30:00Z"
-}
-```
-
----
-
-## 2. Authentication (`user-registration`:8081, Public)
-
-### `POST /api/auth/register`
-Registers a new user (`USER` or `ORGANIZER`; defaults to `USER` if omitted) and returns a signed JWT inside `data`.
-
-**Request Body:**
-```json
-{
-  "firstName": "Alice",
-  "lastName": "Smith",
-  "email": "alice@example.com",
-  "password": "Password123",
-  "mobileNumber": "9876543210",
-  "role": "USER"
-}
-```
-
-**Response (`201 Created`):**
-```json
-{
-  "success": true,
-  "message": "User registered successfully",
-  "data": {
-    "token": "<jwt-token>",
-    "id": "67573a1b2c3d4e5f6a7b8c9d",
-    "firstName": "Alice",
-    "lastName": "Smith",
-    "email": "alice@example.com",
-    "mobileNumber": "9876543210",
-    "role": "USER"
-  },
-  "timestamp": "2026-12-10T05:30:00Z"
-}
-```
-
-### `POST /api/auth/login`
-Authenticates an existing user and returns a signed JWT inside `data`.
-
-**Request Body:**
-```json
-{
-  "email": "alice@example.com",
-  "password": "Password123"
-}
-```
-
-**Response (`200 OK`):** Same `ApiResponse<AuthResponse>` structure with `"message": "Login successful"`.  
-**Error (`401 Unauthorized`):** Invalid email or password.
+| Service | Method | Endpoint | Access | Purpose |
+|---|---|---|---|---|
+| `User_management` | `GET` | `/api/health` | Public | Health & MongoDB ping |
+| `User_management` | `POST` | `/api/auth/register` | Public | Register (`USER` or `ORGANIZER`) & get JWT |
+| `User_management` | `POST` | `/api/auth/login` | Public | Login & get JWT |
+| `User_management` | `GET` | `/api/users/me` | Authenticated | Fetch own profile |
+| `User_management` | `PUT` | `/api/users/me` | Authenticated | Update own profile |
+| `User_management` | `GET` | `/api/users` | `ORGANIZER` | List all users |
+| `User_management` | `GET/PUT/DELETE` | `/api/users/{id}` | `ORGANIZER` or Owner | Manage user by ID |
+| `Employee_management` | `GET` | `/api/health` | Public | Health & MongoDB ping |
+| `Employee_management` | `POST` | `/api/employees` | `ORGANIZER` | Create employee |
+| `Employee_management` | `GET` | `/api/employees` | Authenticated | List all employees |
+| `Employee_management` | `GET` | `/api/employees/{id}` | Authenticated | Fetch employee by ID |
+| `Employee_management` | `PUT/DELETE` | `/api/employees/{id}` | `ORGANIZER` | Update or delete employee |
+| `Employee_management` | `GET` | `/api/employees/department/{department}` | Authenticated | Filter by department |
+| `Employee_management` | `GET` | `/api/employees/type/{type}` | Authenticated | Filter by employment type |
 
 ---
 
-## 3. User Management (`user-registration`:8081, JWT Required)
+## 2. Approval_workflow (`:8082`)
 
-| Method | Endpoint | Access | Description |
-|---|---|---|---|
-| `GET` | `/api/users/me` | Any authenticated user | Fetch own profile |
-| `PUT` | `/api/users/me` | Any authenticated user | Update own profile |
-| `GET` | `/api/users` | `ORGANIZER` only | List all registered users |
-| `GET` | `/api/users/{id}` | `ORGANIZER` or Owner | Get user by ID |
-| `PUT` | `/api/users/{id}` | `ORGANIZER` or Owner | Update user by ID |
-| `DELETE` | `/api/users/{id}` | `ORGANIZER` or Owner | Delete user by ID |
+Backed by two MongoDB collections (`users` and `requests`) in `approval_flow_db`.
 
-### `PUT /api/users/me` Request Body
-```json
-{
-  "firstName": "Alice",
-  "lastName": "Johnson",
-  "email": "alice.johnson@example.com",
-  "mobileNumber": "9876543210"
-}
-```
+### User Endpoints
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/users` | List safe `UserResponseDto` records (`passwordHash` never returned) |
+| `GET` | `/api/users/{id}` | Fetch user by ID |
+| `POST` | `/api/users` | Create a user (`ADMIN`, `REVIEWER`, `USER`) |
+| `PATCH` | `/api/users/{id}/active` | Activate or deactivate a user (`{"active": true|false}`) |
 
----
-
-## 4. Employee Management (`employeemanagement`:8080, JWT Required)
-
-| Method | Endpoint | Access | Description |
-|---|---|---|---|
-| `POST` | `/api/employees` | `ORGANIZER` only | Create a new employee |
-| `GET` | `/api/employees` | Any authenticated user | List all employees |
-| `GET` | `/api/employees/{id}` | Any authenticated user | Get employee by ID |
-| `PUT` | `/api/employees/{id}` | `ORGANIZER` only | Update employee by ID |
-| `DELETE` | `/api/employees/{id}` | `ORGANIZER` only | Delete employee by ID |
-| `GET` | `/api/employees/department/{department}` | Any authenticated user | Filter by department |
-| `GET` | `/api/employees/type/{type}` | Any authenticated user | Filter by employment type |
-
-### Allowed Enumerated Values
-- **gender:** `MALE`, `FEMALE`, `OTHER`
-- **department:** `IT`, `HR`, `FINANCE`, `MARKETING`, `SALES`, `OPERATIONS`
-- **employmentType:** `FULL_TIME`, `PART_TIME`, `CONTRACT`
-- **Age rule:** Employee `dateOfBirth` must make them at least **18 years old**.
-
-### `POST /api/employees` Request Body
-```json
-{
-  "firstName": "Ravi",
-  "lastName": "Kumar",
-  "email": "ravi@example.com",
-  "mobileNumber": "9888777666",
-  "dateOfBirth": "1997-04-10",
-  "gender": "MALE",
-  "department": "IT",
-  "designation": "Backend Engineer",
-  "salary": 75000.0,
-  "joiningDate": "2026-12-20",
-  "employmentType": "FULL_TIME",
-  "experience": 4,
-  "skills": ["Java", "Spring Boot", "MongoDB"],
-  "pinCode": "600001",
-  "address": "10 Mount Road, Chennai, Tamil Nadu"
-}
-```
-
----
-
-## 5. Standard Error Responses (`ErrorResponse`)
-
-| Status | Cause |
-|---|---|
-| `400 Bad Request` | Bean validation errors (`messages` map) or invalid business rule (e.g., age < 18, invalid department) |
-| `401 Unauthorized` | Missing, expired, or invalid JWT token / wrong login credentials |
-| `403 Forbidden` | Authenticated user lacks required role (`ORGANIZER`) or ownership |
-| `404 Not Found` | User or Employee ID not found |
-| `409 Conflict` | Duplicate email or mobile number |
+### Request Workflow Endpoints
+| Method | Endpoint | Transition / Purpose |
+|---|---|---|
+| `POST` | `/api/requests` | Create a `DRAFT` request (`createdByUserId` must be active) |
+| `GET` | `/api/requests` | List/filter/paginate non-deleted requests (`?status=PENDING&page=0&size=20`) |
+| `GET` | `/api/requests/{id}` | Fetch non-deleted request details |
+| `GET` | `/api/requests/by-user/{userId}` | List non-deleted requests created by user |
+| `POST` | `/api/requests/{id}/submit` | `DRAFT → PENDING` (assigns active `REVIEWER`, sets SLA, increments `activeRequestCount`) |
+| `POST` | `/api/requests/{id}/approve` | `PENDING/ESCALATED → APPROVED` (requires active `REVIEWER` or `ADMIN`) |
+| `POST` | `/api/requests/{id}/reject` | `PENDING/ESCALATED → REJECTED` (requires active `REVIEWER` or `ADMIN` and `reason`) |
+| `POST` | `/api/requests/{id}/escalate` | `PENDING → ESCALATED` (marks SLA breached) |
+| `POST` | `/api/requests/{id}/close` | Closes request (`→ CLOSED`) |
+| `POST` | `/api/requests/{id}/archive` | Archives completed/closed request (`archived=true`) |
+| `DELETE` | `/api/requests/{id}?actorUserId=...` | Soft-deletes request (`deleted=true`) |
