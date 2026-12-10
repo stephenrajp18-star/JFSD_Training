@@ -1,14 +1,14 @@
-# JFSD Training — User & Employee Management System
+# JFSD Training — User Registration & Employee Management Systems
 
-A clean, production-structured **Spring Boot 3.5.7 (Java 21)** backend for **User Authentication/Management** and **Employee Management**, secured with **JWT + Role-Based Access Control** and persisted in **MongoDB Atlas**.
+Two independent **Spring Boot 3.5.7 (Java 21)** Maven services following the exact layer-first package structure, connected to **MongoDB Atlas** (`event_management` database) and secured with shared **JWT + Role-Based Access Control**.
 
 ---
 
 ## Documentation Index
 
-- **[API Reference & Examples](docs/API.md)** — Full endpoint specs, request/response payloads, and error codes
-- **[MongoDB Setup & Collections](docs/MONGODB_SETUP.md)** — Atlas setup, environment variables, and collection schemas
-- **[Environment Template](.env.example)** — Required `.env` keys (placeholders only)
+- **[API Reference & Examples](docs/API.md)** — Endpoints, payloads, ports, and error codes for both services
+- **[MongoDB Setup & Collections](docs/MONGODB_SETUP.md)** — Atlas setup, `.env` instructions, and collection schemas
+- **[Environment Template](.env.example)** — Required environment variables (placeholders only)
 
 ---
 
@@ -16,106 +16,103 @@ A clean, production-structured **Spring Boot 3.5.7 (Java 21)** backend for **Use
 
 ```text
 JFSD_Training/
-├── .env.example          # Environment variable template (never commit .env)
-├── .gitignore            # Excludes .env, target/, IDE, and OS files
-├── README.md             # Project overview & quickstart
+├── .env.example
+├── .gitignore
+├── README.md
 ├── docs/
-│   ├── API.md            # REST API reference
-│   └── MONGODB_SETUP.md  # Database setup & collection documentation
-└── backend/
+│   ├── API.md
+│   └── MONGODB_SETUP.md
+├── user-registration/                 # Port 8081 (User Auth & Management)
+│   ├── pom.xml
+│   └── src/main/java/com/training/userregistration/
+│       ├── UserRegistrationApplication.java
+│       ├── model/
+│       │   ├── Role.java
+│       │   └── User.java
+│       ├── repository/
+│       │   └── UserRepository.java
+│       ├── dto/
+│       │   ├── AuthResponse.java
+│       │   ├── LoginRequest.java
+│       │   ├── RegisterRequest.java
+│       │   ├── UpdateUserRequest.java
+│       │   └── UserResponse.java
+│       ├── service/
+│       │   ├── AuthService.java
+│       │   └── UserService.java
+│       ├── controller/
+│       │   ├── AuthController.java
+│       │   ├── HealthController.java
+│       │   └── UserController.java
+│       ├── security/
+│       │   ├── JwtAuthFilter.java
+│       │   ├── JwtService.java
+│       │   └── SecurityConfig.java
+│       ├── config/
+│       │   ├── MongoConfig.java
+│       │   ├── OpenApiConfig.java
+│       │   └── PasswordConfig.java
+│       └── common/
+│           ├── ApiResponse.java
+│           ├── ErrorResponse.java
+│           └── exception/
+│               ├── DuplicateEmailException.java
+│               ├── GlobalExceptionHandler.java
+│               └── ResourceNotFoundException.java
+└── employeemanagement/                # Port 8080 (Employee Management)
     ├── pom.xml
-    └── src/
-        ├── main/
-        │   ├── java/com/training/management/
-        │   │   ├── ManagementApplication.java
-        │   │   ├── model/
-        │   │   │   ├── Employee.java
-        │   │   │   ├── Role.java
-        │   │   │   └── User.java
-        │   │   ├── repository/
-        │   │   │   ├── EmployeeRepository.java
-        │   │   │   └── UserRepository.java
-        │   │   ├── dto/
-        │   │   │   ├── AuthResponse.java
-        │   │   │   ├── EmployeeRequest.java
-        │   │   │   ├── EmployeeResponse.java
-        │   │   │   ├── LoginRequest.java
-        │   │   │   ├── RegisterRequest.java
-        │   │   │   ├── UpdateUserRequest.java
-        │   │   │   └── UserResponse.java
-        │   │   ├── service/
-        │   │   │   ├── AuthService.java
-        │   │   │   ├── EmployeeService.java
-        │   │   │   └── UserService.java
-        │   │   ├── controller/
-        │   │   │   ├── AuthController.java
-        │   │   │   ├── EmployeeController.java
-        │   │   │   ├── HealthController.java
-        │   │   │   └── UserController.java
-        │   │   ├── security/
-        │   │   │   ├── JwtAuthFilter.java
-        │   │   │   ├── JwtService.java
-        │   │   │   └── SecurityConfig.java
-        │   │   ├── config/
-        │   │   │   ├── MongoConfig.java
-        │   │   │   ├── OpenApiConfig.java
-        │   │   │   └── PasswordConfig.java
-        │   │   └── common/
-        │   │       ├── ApiResponse.java
-        │   │       ├── ErrorResponse.java
-        │   │       └── exception/
-        │   │           ├── DuplicateEmailException.java
-        │   │           ├── DuplicateEmployeeException.java
-        │   │           ├── DuplicateResourceException.java
-        │   │           ├── GlobalExceptionHandler.java
-        │   │           └── ResourceNotFoundException.java
-        │   └── resources/
-        │       └── application.properties
-        └── test/java/com/training/management/
-            └── ManagementApiTest.java
+    └── src/main/java/com/training/employeemanagement/
+        ├── EmployeeManagementApplication.java
+        ├── model/
+        │   └── Employee.java
+        ├── repository/
+        │   └── EmployeeRepository.java
+        ├── dto/
+        │   ├── EmployeeRequest.java
+        │   └── EmployeeResponse.java
+        ├── service/
+        │   └── EmployeeService.java
+        ├── controller/
+        │   ├── EmployeeController.java
+        │   └── HealthController.java
+        ├── security/
+        │   ├── JwtAuthFilter.java
+        │   ├── JwtService.java
+        │   └── SecurityConfig.java
+        ├── config/
+        │   ├── MongoConfig.java
+        │   └── OpenApiConfig.java
+        └── common/
+            ├── ApiResponse.java
+            ├── ErrorResponse.java
+            └── exception/
+                ├── DuplicateEmployeeException.java
+                ├── GlobalExceptionHandler.java
+                └── ResourceNotFoundException.java
 ```
-
----
-
-## Tech Stack
-
-- **Language & Runtime:** Java 21, Apache Maven
-- **Framework:** Spring Boot 3.5.7 (Spring Web, Spring Security, Bean Validation)
-- **Database:** MongoDB Atlas via Spring Data MongoDB
-- **Authentication:** Stateless JWT (`io.jsonwebtoken:jjwt` 0.12.6) + BCrypt password hashing
-- **API Docs:** SpringDoc OpenAPI / Swagger UI (`2.8.9`)
-
----
-
-## User Roles & Permissions
-
-| Role | Capabilities |
-|---|---|
-| `USER` | Register, log in, view/update own profile, view/filter employees |
-| `ORGANIZER` | All `USER` capabilities + list/manage all users + create, update, and delete employees |
 
 ---
 
 ## Quickstart (Local)
 
-1. **Create `.env` in `JFSD_Training/`** from the template:
-   ```bash
-   cp .env.example .env
-   ```
-   Fill in your `MONGODB_URI`, `MONGODB_DATABASE`, and a 32+ character `JWT_SECRET`.
+1. **Create `.env` in `JFSD_Training/`** from `.env.example` with your `MONGODB_URI`, `MONGODB_DATABASE`, and `JWT_SECRET`.
 
-2. **Run tests:**
+2. **Run `user-registration` (port `8081`):**
    ```bash
-   cd backend
-   mvn test
-   ```
-
-3. **Start the server:**
-   ```bash
-   cd backend
+   cd user-registration
    mvn spring-boot:run
    ```
+   Swagger UI: `http://localhost:8081/swagger-ui.html`
 
-4. **Verify:**
-   - Health check: `GET http://localhost:8080/api/health`
-   - Swagger UI: `http://localhost:8080/swagger-ui.html`
+3. **Run `employeemanagement` (port `8080`):**
+   ```bash
+   cd employeemanagement
+   mvn spring-boot:run
+   ```
+   Swagger UI: `http://localhost:8080/swagger-ui.html`
+
+4. **Run Tests:**
+   ```bash
+   mvn -f user-registration/pom.xml test
+   mvn -f employeemanagement/pom.xml test
+   ```

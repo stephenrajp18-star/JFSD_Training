@@ -1,7 +1,9 @@
-# API Reference — User & Employee Management
+# API Reference — User Registration & Employee Management
 
-Base URL (local): `http://localhost:8080`  
-Interactive Swagger UI: `http://localhost:8080/swagger-ui.html`
+- **`user-registration` Base URL:** `http://localhost:8081` (Swagger: `http://localhost:8081/swagger-ui.html`)
+- **`employeemanagement` Base URL:** `http://localhost:8080` (Swagger: `http://localhost:8080/swagger-ui.html`)
+
+Both services share the same `JWT_SECRET` and MongoDB `event_management` database — register/log in via `user-registration` (`:8081`) and use the returned Bearer token on both services.
 
 All protected endpoints require the header:
 ```http
