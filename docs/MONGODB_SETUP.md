@@ -1,19 +1,13 @@
 # MongoDB Setup & Schema Guide
 
-All three services use **Spring Data MongoDB** (`spring-boot-starter-data-mongodb`) with `auto-index-creation=true` and auditing (`@CreatedDate`, `@LastModifiedDate`).
+All three services use **Spring Data MongoDB** (`spring-boot-starter-data-mongodb`) with `auto-index-creation=true`.
 
 ---
 
 ## 1. Environment Configuration
 
-Copy `.env.example` to `.env` in `JFSD_Training/`:
-```env
-MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-url>/event_management?retryWrites=true&w=majority
-MONGODB_DATABASE=event_management
-APPROVAL_MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-url>/approval_flow_db?retryWrites=true&w=majority
-APPROVAL_MONGODB_DATABASE=approval_flow_db
-JWT_SECRET=<at-least-32-char-random-secret>
-```
+- **`User_management` & `Employee_management`:** copy `.env.example` to `.env` in `JFSD_Training/` and set `JWT_SECRET` (plus `MONGODB_URI` if using MongoDB Atlas instead of `mongodb://localhost:27017/event_management`).
+- **`Approval_workflow`:** defaults to `mongodb://localhost:27017/approval_flow_db` (override via `MONGODB_URI` and `JWT_SECRET` in production).
 
 > Never commit `.env` to Git. `.gitignore` excludes `.env` automatically.
 
@@ -31,11 +25,11 @@ JWT_SECRET=<at-least-32-char-random-secret>
 
 ---
 
-## 3. Importing `users.json` & `requests.json` (`Approval_workflow`)
+## 3. Importing Sample Data (`Approval_workflow`)
 
-To import supplied Extended JSON files (`$oid`, `$date` wrappers kept intact):
+Run once from `Approval_workflow/` into local `approval_flow_db`:
 ```bash
-mongoimport --uri="<YOUR_APPROVAL_MONGODB_URI>" --collection=users --jsonArray --file=users.json
-mongoimport --uri="<YOUR_APPROVAL_MONGODB_URI>" --collection=requests --jsonArray --file=requests.json
+mongoimport --uri="mongodb://localhost:27017/approval_flow_db" --collection=users    --jsonArray --file=sample-data/users.json
+mongoimport --uri="mongodb://localhost:27017/approval_flow_db" --collection=requests --jsonArray --file=sample-data/requests.json
 ```
 Or via **MongoDB Compass** → select `approval_flow_db` → **Add Data → Import JSON**.
