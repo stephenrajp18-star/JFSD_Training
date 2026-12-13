@@ -1,10 +1,7 @@
 package com.training.userregistration.config;
 
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
-import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
 import io.swagger.v3.oas.annotations.info.Info;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
-import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
@@ -12,15 +9,8 @@ import org.springframework.context.annotation.Configuration;
         info = @Info(
                 title = "User Registration & Management API",
                 version = "1.0",
-                description = "User authentication and management REST API backed by MongoDB"
-        ),
-        security = @SecurityRequirement(name = "bearerAuth")
-)
-@SecurityScheme(
-        name = "bearerAuth",
-        type = SecuritySchemeType.HTTP,
-        scheme = "bearer",
-        bearerFormat = "JWT"
+                description = "User CRUD REST API backed by MongoDB"
+        )
 )
 public class OpenApiConfig {
 }

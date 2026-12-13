@@ -2,12 +2,13 @@ package com.training.userregistration.service;
 
 import com.training.userregistration.common.exception.DuplicateEmailException;
 import com.training.userregistration.common.exception.ResourceNotFoundException;
+import com.training.userregistration.dto.RegisterRequest;
 import com.training.userregistration.dto.UpdateUserRequest;
 import com.training.userregistration.dto.UserResponse;
+import com.training.userregistration.model.Role;
 import com.training.userregistration.model.User;
 import com.training.userregistration.repository.UserRepository;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,17 +18,30 @@ import java.util.Locale;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-    public UserResponse getByEmail(String email) {
-        return UserResponse.from(findByEmailOrThrow(email));
-    }
+    public UserResponse createUser(RegisterRequest request) {
+        String email = normalizeEmail(request.getEmail());
+        if (userRepository.existsByEmail(email)) {
+            throw new DuplicateEmailException("An account with this email already exists");
+        }
 
-    public UserResponse updateByEmail(String email, UpdateUserRequest request) {
-        return applyUpdate(findByEmailOrThrow(email), request);
+        Role assignedRole = request.getRole() != null ? request.getRole() : Role.USER;
+        User user = new User(
+                request.getFirstName().trim(),
+                request.getLastName().trim(),
+                email,
+                passwordEncoder.encode(request.getPassword()),
+                request.getMobileNumber().trim(),
+                assignedRole
+        );
+
+        return UserResponse.from(userRepository.save(user));
     }
 
     public List<UserResponse> getAllUsers() {
@@ -36,26 +50,13 @@ public class UserService {
                 .toList();
     }
 
-    public UserResponse getUserById(String id, Authentication auth) {
-        User target = findByIdOrThrow(id);
-        ensureOwnerOrOrganizer(target, auth);
-        return UserResponse.from(target);
+    public UserResponse getUserById(String id) {
+        return UserResponse.from(findByIdOrThrow(id));
     }
 
-    public UserResponse updateUser(String id, UpdateUserRequest request, Authentication auth) {
-        User target = findByIdOrThrow(id);
-        ensureOwnerOrOrganizer(target, auth);
-        return applyUpdate(target, request);
-    }
-
-    public void deleteUser(String id, Authentication auth) {
-        User target = findByIdOrThrow(id);
-        ensureOwnerOrOrganizer(target, auth);
-        userRepository.delete(target);
-    }
-
-    private UserResponse applyUpdate(User user, UpdateUserRequest request) {
-        String normalizedEmail = request.getEmail().trim().toLowerCase(Locale.ROOT);
+    public UserResponse updateUser(String id, UpdateUserRequest request) {
+        User user = findByIdOrThrow(id);
+        String normalizedEmail = normalizeEmail(request.getEmail());
         if (userRepository.existsByEmailAndIdNot(normalizedEmail, user.getId())) {
             throw new DuplicateEmailException("That email is already used by another user");
         }
@@ -68,9 +69,9 @@ public class UserService {
         return UserResponse.from(userRepository.save(user));
     }
 
-    private User findByEmailOrThrow(String email) {
-        return userRepository.findByEmail(email.trim().toLowerCase(Locale.ROOT))
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+    public void deleteUser(String id) {
+        User target = findByIdOrThrow(id);
+        userRepository.delete(target);
     }
 
     private User findByIdOrThrow(String id) {
@@ -78,12 +79,7 @@ public class UserService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
     }
 
-    private void ensureOwnerOrOrganizer(User target, Authentication auth) {
-        boolean isOrganizer = auth.getAuthorities().stream()
-                .anyMatch(a -> "ROLE_ORGANIZER".equals(a.getAuthority()));
-        boolean isOwner = target.getEmail().equalsIgnoreCase(auth.getName());
-        if (!isOrganizer && !isOwner) {
-            throw new AccessDeniedException("You can only access or modify your own user profile");
-        }
+    private String normalizeEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
     }
 }

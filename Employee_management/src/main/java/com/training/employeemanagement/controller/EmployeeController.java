@@ -7,8 +7,6 @@ import com.training.employeemanagement.service.EmployeeService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,11 +22,9 @@ public class EmployeeController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ORGANIZER')")
-    public ResponseEntity<ApiResponse<EmployeeResponse>> create(@Valid @RequestBody EmployeeRequest request,
-                                                                Authentication auth) {
+    public ResponseEntity<ApiResponse<EmployeeResponse>> create(@Valid @RequestBody EmployeeRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.ok("Employee created successfully", employeeService.createEmployee(request, auth.getName())));
+                .body(ApiResponse.ok("Employee created successfully", employeeService.createEmployee(request, "system")));
     }
 
     @GetMapping
@@ -42,14 +38,12 @@ public class EmployeeController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ORGANIZER')")
     public ResponseEntity<ApiResponse<EmployeeResponse>> update(@PathVariable String id,
                                                                 @Valid @RequestBody EmployeeRequest request) {
         return ResponseEntity.ok(ApiResponse.ok("Employee updated successfully", employeeService.updateEmployee(id, request)));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ORGANIZER')")
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable String id) {
         employeeService.deleteEmployee(id);
         return ResponseEntity.ok(ApiResponse.ok("Employee deleted successfully", null));

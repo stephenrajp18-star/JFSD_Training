@@ -4,12 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.training.employeemanagement.dto.EmployeeRequest;
 import com.training.employeemanagement.model.Employee;
 import com.training.employeemanagement.repository.EmployeeRepository;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.data.mongo.MongoDataAutoConfiguration;
 import org.springframework.boot.autoconfigure.data.mongo.MongoRepositoriesAutoConfiguration;
@@ -19,19 +15,20 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
-import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -43,9 +40,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         MongoDataAutoConfiguration.class,
         MongoRepositoriesAutoConfiguration.class
 })
-@TestPropertySource(properties = {
-        "jwt.secret=test-jwt-secret-key-at-least-32-characters-long"
-})
 class EmployeeManagementApiTest {
 
     @Autowired
@@ -54,54 +48,66 @@ class EmployeeManagementApiTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @Value("${jwt.secret}")
-    private String jwtSecret;
-
     @MockitoBean
     private EmployeeRepository employeeRepository;
 
     @MockitoBean
     private MongoTemplate mongoTemplate;
 
-    private String userToken;
-    private String organizerToken;
-
-    @BeforeEach
-    void setUp() {
-        userToken = createToken("alice@example.com", "USER");
-        organizerToken = createToken("bob@example.com", "ORGANIZER");
-    }
-
     @Test
-    void employeeCrudAndRoleEnforcement() throws Exception {
+    void employeeCrudWithoutAuthentication() throws Exception {
         EmployeeRequest req = buildValidEmployeeRequest();
-
-        mockMvc.perform(get("/api/employees"))
-                .andExpect(status().isUnauthorized());
-
-        mockMvc.perform(post("/api/employees")
-                        .header("Authorization", "Bearer " + userToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(req)))
-                .andExpect(status().isForbidden());
+        Employee saved = new Employee(
+                req.getFirstName(), req.getLastName(), req.getEmail(), req.getMobileNumber(),
+                req.getDateOfBirth(), req.getGender(), req.getDepartment(), req.getDesignation(),
+                req.getSalary(), req.getJoiningDate(), req.getEmploymentType(), req.getExperience(),
+                req.getSkills(), req.getPinCode(), req.getAddress(), "system"
+        );
+        saved.setId("emp-1");
 
         when(employeeRepository.existsByEmail("john.dev@example.com")).thenReturn(false);
         when(employeeRepository.existsByMobileNumber("9988776655")).thenReturn(false);
         when(employeeRepository.save(any(Employee.class))).thenAnswer(inv -> {
             Employee e = inv.getArgument(0);
-            e.setId("emp-1");
+            if (e.getId() == null) {
+                e.setId("emp-1");
+            }
             return e;
         });
+        when(employeeRepository.findAll()).thenReturn(List.of(saved));
+        when(employeeRepository.findById("emp-1")).thenReturn(Optional.of(saved));
 
         mockMvc.perform(post("/api/employees")
-                        .header("Authorization", "Bearer " + organizerToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(req)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.data.id").value("emp-1"))
-                .andExpect(jsonPath("$.data.department").value("IT"))
-                .andExpect(jsonPath("$.data.createdBy").value("bob@example.com"));
+                .andExpect(jsonPath("$.data.department").value("IT"));
+
+        mockMvc.perform(get("/api/employees"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data[0].id").value("emp-1"));
+
+        mockMvc.perform(get("/api/employees/emp-1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.email").value("john.dev@example.com"));
+
+        req.setDesignation("Senior Engineer");
+        when(employeeRepository.existsByEmailAndIdNot("john.dev@example.com", "emp-1")).thenReturn(false);
+        when(employeeRepository.existsByMobileNumberAndIdNot("9988776655", "emp-1")).thenReturn(false);
+
+        mockMvc.perform(put("/api/employees/emp-1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(req)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.designation").value("Senior Engineer"));
+
+        mockMvc.perform(delete("/api/employees/emp-1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+        verify(employeeRepository).delete(saved);
     }
 
     @Test
@@ -110,22 +116,10 @@ class EmployeeManagementApiTest {
         underage.setDateOfBirth(LocalDate.now().minusYears(16));
 
         mockMvc.perform(post("/api/employees")
-                        .header("Authorization", "Bearer " + organizerToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(underage)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Employee must be at least 18 years old"));
-    }
-
-    private String createToken(String email, String role) {
-        Date now = new Date();
-        return Jwts.builder()
-                .subject(email)
-                .claim("role", role)
-                .issuedAt(now)
-                .expiration(new Date(now.getTime() + 3600_000))
-                .signWith(Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8)))
-                .compact();
     }
 
     private EmployeeRequest buildValidEmployeeRequest() {
